@@ -136,6 +136,9 @@ public class Menu(Element? parent) : Panel(parent)
 	public void AddButton(string text, string? icon = null, Action? invoke = null, bool selected = false) {
 		items.Add(new MenuButton(text, icon, invoke, selected));
 	}
+	public void AddSubMenu(string text, string? icon = null, Func<Menu, bool>? invoke = null) {
+		items.Add(new MenuSubmenu(text, icon, invoke));
+	}
 	public void AddSeparator() {
 		items.Add(new MenuSeparator());
 	}
