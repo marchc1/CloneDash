@@ -1,5 +1,6 @@
 ﻿using CloneDash.Common.Gamemodes.MuseDash;
 using CloneDash.Common.Gamemodes.MuseDash.V1;
+using CloneDash.Compatibility.MuseDash;
 
 namespace CloneDash.Game.Events;
 
@@ -9,6 +10,7 @@ public class BossMasher(DashEventComponents components, int type) : DashEvent(co
 
 	public override void OnBuild() {
 		base.OnBuild();
+		ResolveBossDt(ActionKeys.BOSS_MULTI_ATK);
 
 		Masher = Components.Chart.LoadEntity(new() {
 			Type = MuseDash1EntityType.Masher,

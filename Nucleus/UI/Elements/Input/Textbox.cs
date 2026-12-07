@@ -612,7 +612,8 @@ public class Textbox : Label, ITextLayout
 		if (showPlaceholder) {
 			if (HelperText.Length > 0 && lines.Count > 0) {
 				Graphics2D.SetDrawColor(GetTextColor().Adjust(0, -0.1, -0.4));
-				var line = lines[0];
+				// the empty line has no width, align by the helper text's instead
+				var line = lines[0] with { Width = Graphics2D.GetTextSize(HelperText, Font, GetRenderTextSize()).X };
 				Graphics2D.DrawText(GetLineDrawX(line), TextTop(), HelperText, Font, GetRenderTextSize(), Anchor.TopLeft);
 			}
 		}
