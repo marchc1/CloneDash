@@ -2,6 +2,7 @@
 using CloneDash.Common.Gamemodes.MuseDash.V1;
 using CloneDash.Game.Events;
 using CloneDash.MD1_Compat.Game.Events;
+using CloneDash.Scenes;
 using FMOD;
 
 namespace CloneDash.Game;
@@ -57,6 +58,15 @@ public class DashEvent : IDashChunkable
 	}
 
 	public virtual void OnBuild() { }
+
+	protected void ResolveBossDt(string? fallbackClip = null) {
+		if (Dt > 0 || string.IsNullOrEmpty(BossAction))
+			return;
+
+		var clip = Components.Chart.GetSceneAtTime(Time).GetBossActions().Get(BossAction)?.ActionIdx.FirstOrDefault() ?? BossAction;
+		if (MuseDash1SceneRuntime.TryFindFirstTwoDigitNumber(clip, out int frames, out _) || MuseDash1SceneRuntime.TryFindFirstTwoDigitNumber(fallbackClip, out frames, out _))
+			Dt = frames / 30d;
+	}
 	public static DashEvent CreateFromType(DashEventComponents components, EventType type) {
 		DashEvent ret;
 		switch (type) {

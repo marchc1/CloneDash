@@ -7,6 +7,7 @@ public class BossSingleHit(DashEventComponents components) : DashEvent(component
 {
 	public override void OnBuild() {
 		base.OnBuild();
+		ResolveBossDt();
 
 		Components.Chart.LoadEntity(new() {
 			Type = MuseDash1EntityType.Single,
