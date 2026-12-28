@@ -147,7 +147,7 @@ public static class Logs
 
 		int levelPrefixEnd = prefixLen;
 
-		// Single lock — any thread can write, lines don't interleave
+		// Serialize console output and log subscribers across threads.
 		lock (_writeLock) {
 			if (!_initializedColorConsole) {
 				Platform.ConsoleInitialize(RLCToSDC(_defaultBackground), fgColor);
@@ -168,9 +168,9 @@ public static class Logs
 
 			if (newlineAfter)
 				Platform.ConsoleWriteLine();
-		}
 
-		LogWrittenText?.Invoke(level, text);
+			LogWrittenText?.Invoke(level, text);
+		}
 	}
 
 	public class SourceInfoScope : IDisposable
