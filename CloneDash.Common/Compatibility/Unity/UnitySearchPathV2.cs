@@ -196,7 +196,7 @@ public class AddressablesCatalog
 
 		internalIdWrite = internalIdWrite[..incInternalId.Length];
 		incInternalId.Replace(internalIdWrite, '\\', Path.DirectorySeparatorChar);
-		ReadOnlySpan<char> internalId = incInternalId;
+		ReadOnlySpan<char> internalId = internalIdWrite;
 
 		// Handle the {UnityEngine.AddressableAssets.Addressables.RuntimePath}/Platform/bundle.bundle format
 		int prefixEnd = internalId.IndexOf('}');
