@@ -1,6 +1,4 @@
-﻿using CloneDash.Common.Compatibility.Valve;
-
-#if COMPILED_WINDOWS
+﻿#if COMPILED_WINDOWS
 using Microsoft.Win32;
 #endif
 
@@ -12,6 +10,23 @@ public static class SteamApps
 	private const string SteamRegistryPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam";
 	private const string SteamRegistryPathAlt = @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432NODE\Valve\Steam";
 	private const string SteamRegistryInstallPathKey = "InstallPath";
+#elif COMPILED_LINUX
+	private static readonly string HomeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+	private static readonly string[] LinuxPathCandidates = [
+		// Symlink steam creates
+		Path.Combine(HomeDirectory, ".steam", "steam"),
+		Path.Combine(HomeDirectory, ".steam", "root"),
+
+		// Debian, Ubuntu, Mint package
+		Path.Combine(HomeDirectory, ".steam", "debian-installation"),
+
+		// Common native location
+		Path.Combine(HomeDirectory, ".local", "share", "Steam"),
+
+		// Flatpak and Snap
+		Path.Combine(HomeDirectory, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+		Path.Combine(HomeDirectory, "snap", "steam", "common", ".local", "share", "Steam"),
+	];
 #endif
 
 	public static string? WhereIsSteamInstalled() {
@@ -24,19 +39,11 @@ public static class SteamApps
 
 		return steamInstallPath;
 #elif COMPILED_OSX
-	string homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 	string steamPath = Path.Combine(homeDirectory, "Library", "Application Support", "Steam");
 	return Directory.Exists(steamPath) ? steamPath : null;
 #elif COMPILED_LINUX
-	string home = Environment.GetEnvironmentVariable("HOME")!;
-	string steamClassicInstallPath = Path.Combine(home, ".local", "share", "Steam");
-	string steamFlatpakInstallPath = Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam");
-
-	if (Directory.Exists(steamClassicInstallPath))
-		return steamClassicInstallPath;
-	if (Directory.Exists(steamFlatpakInstallPath))
-		return steamFlatpakInstallPath;
-	return null;
+		// Make sure "steamapps" exists within so we don't return empty folder over the real one
+		return LinuxPathCandidates.FirstOrDefault(path => Directory.Exists(Path.Combine(path, "steamapps")));
 #else
 #error Please implement WhereIsSteamInstalled on this platform
 #endif
